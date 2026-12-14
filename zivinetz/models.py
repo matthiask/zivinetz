@@ -1007,6 +1007,16 @@ class ExpenseReport(models.Model):
     specification = models.ForeignKey(
         Specification, verbose_name=_("specification"), on_delete=models.CASCADE
     )
+    compensation_snapshot = models.JSONField(
+        _("compensation snapshot"),
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_(
+            "The compensation rates when the report was paid; later changes"
+            " to specifications and compensation sets don't apply anymore."
+        ),
+    )
 
     objects = ExpenseReportManager()
 
@@ -1017,6 +1027,13 @@ class ExpenseReport(models.Model):
 
     def __str__(self):
         return f"{self.date_from} - {self.date_until}"
+
+    def save(self, *args, **kwargs):
+        if self.status < self.PAID:
+            self.compensation_snapshot = None
+        elif self.compensation_snapshot is None:
+            self.freeze_compensation()
+        super().save(*args, **kwargs)
 
     @property
     def total_days(self):
@@ -1031,12 +1048,24 @@ class ExpenseReport(models.Model):
     def pdf_url(self):
         return reverse("zivinetz_expensereport_pdf", args=(self.pk,))
 
+    def freeze_compensation(self):
+        data = self.compensation_data()
+        if data:
+            self.compensation_snapshot = {k: str(v) for k, v in data.items()}
+
     def recalculate_total(self, *, save=True):
         _n1, _n2, self.total = self.compensations()
         if save:
             self.save()
 
     def compensation_data(self, arranged_on=None):
+        if (
+            self.status >= self.PAID
+            and self.compensation_snapshot
+            and arranged_on is None
+        ):
+            return {k: Decimal(v) for k, v in self.compensation_snapshot.items()}
+
         arranged_on = arranged_on or self.assignment.arranged_on
         if not arranged_on:
             return None
