@@ -119,7 +119,6 @@ class ZivinetzMixin:
                     bcc=list(
                         set(queryset.values_list(self.send_emails_selector, flat=True))
                     ),
-                    from_email="info@naturnetz.ch",
                     headers={"Reply-To": self.request.user.email},
                 )
                 if form.cleaned_data["attachment"]:
