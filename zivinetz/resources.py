@@ -1,3 +1,4 @@
+import io
 import typing
 from datetime import date, timedelta
 
@@ -14,7 +15,6 @@ from django.template import Context, Template
 from django.urls import include, path, re_path
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _, gettext_lazy
-from openpyxl.writer.excel import save_virtual_workbook
 from pdfdocument.document import cm
 from pdfdocument.utils import pdf_response
 from towel import resources
@@ -623,8 +623,10 @@ class AssignGroupsView(resources.ModelResourceView):
                 return redirect(self.url("list"))
 
         if request.GET.get("xlsx"):
+            buf = io.BytesIO()
+            create_groups_xlsx(day).save(buf)
             response = HttpResponse(
-                save_virtual_workbook(create_groups_xlsx(day)),
+                buf.getvalue(),
                 content_type=(
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 ),
