@@ -196,8 +196,7 @@ class Specification(models.Model):
         return "{} - {}".format(
             self.scope_statement,
             (
-                self.with_accomodation
-                and gettext("with accomodation")
+                (self.with_accomodation and gettext("with accomodation"))
                 or gettext("without accomodation")
             ),
         )

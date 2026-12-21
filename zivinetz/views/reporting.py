@@ -117,7 +117,10 @@ class AssignmentPDFStationery:
             drudge.user.last_name,
             drudge.address.replace("\r", "").replace("\n", " "),
             " / ".join(phone for phone in (drudge.phone_home, drudge.mobile) if phone),
-            (drudge.date_of_birth and drudge.date_of_birth.strftime("%d.%m.%Y") or ""),
+            (
+                (drudge.date_of_birth and drudge.date_of_birth.strftime("%d.%m.%Y"))
+                or ""
+            ),
             drudge.health_insurance_company,
         ]
 
@@ -251,7 +254,7 @@ class AssignmentPDFStationery:
                 if marker.endswith("at_accomodation"):
                     marker = marker.replace(
                         "at_accomodation",
-                        spec.with_accomodation and "at_company" or "at_home",
+                        (spec.with_accomodation and "at_company") or "at_home",
                     )
                 elif marker.endswith("no_compensation"):
                     # in this context, at_company is the same
