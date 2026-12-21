@@ -46,9 +46,9 @@ def calendar_week(day):
     if week == 0:
         if day < _thursday_week1(day.year):
             # Day belongs to last calendar week of the year before
-            return (day.year - 1, _has_53_weeks(day.year - 1) and 53 or 52)
+            return (day.year - 1, (_has_53_weeks(day.year - 1) and 53) or 52)
 
-        return (day.year, _has_53_weeks(day.year) and 53 or 52)
+        return (day.year, (_has_53_weeks(day.year) and 53) or 52)
 
     if week == 53:
         if _has_53_weeks(day.year):
